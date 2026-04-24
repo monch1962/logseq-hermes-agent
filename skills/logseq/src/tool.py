@@ -387,3 +387,225 @@ def logseq_search_pages(query: str, task_id: str = None, config: dict = None) ->
         })
     except Exception as e:
         return json.dumps({"success": False, "error": f"Error searching pages: {str(e)}"})
+
+
+def logseq_append_journal(content: str, date: str = None, task_id: str = None, config: dict = None) -> str:
+    """Append content to a journal entry.
+    
+    Args:
+        content: Content to append (required)
+        date: Date in YYYY-MM-DD format. If None, uses today's date.
+        task_id: Optional task ID for context
+        config: Skill configuration
+        
+    Returns:
+        JSON string with success status and output/error
+    """
+    if config is None:
+        config = {}
+    
+    if not content:
+        return json.dumps({"success": False, "error": "content is required"})
+    
+    try:
+        graph_path = get_graph_path(config)
+    except ValueError as e:
+        return json.dumps({"success": False, "error": str(e)})
+    
+    # Use today's date if not specified
+    if date is None:
+        date = datetime.now().strftime("%Y-%m-%d")
+    
+    # Logseq journal files: journals/YYYYMMDD.md (no dashes per AGENTS.md)
+    journal_filename = date.replace("-", "") + ".md"
+    journal_path = graph_path / "journals" / journal_filename
+    
+    try:
+        if journal_path.exists():
+            # Read existing content
+            properties, existing_content = read_logseq_file(journal_path)
+            
+            # Append new block with 2-space indent (per D-01)
+            if existing_content.strip():
+                new_content = existing_content.rstrip() + "\n\n- " + content
+            else:
+                new_content = "- " + content
+        else:
+            # File doesn't exist - create with content as first block
+            new_content = "- " + content
+        
+        # Write the updated content
+        with open(journal_path, 'a', encoding='utf-8') as f:
+            if journal_path.exists():
+                # File exists - we're actually updating (append was requested)
+                pass
+            else:
+                # New file - write from start
+                f.write(new_content)
+        
+        # For existing files, we need to re-read and write
+        if journal_path.exists():
+            with open(journal_path, encoding='utf-8') as f:
+                current = f.read()
+            if current.strip():
+                with open(journal_path, 'a', encoding='utf-8') as f:
+                    f.write("\n\n- " + content)
+            else:
+                with open(journal_path, 'w', encoding='utf-8') as f:
+                    f.write("- " + content)
+        else:
+            with open(journal_path, 'w', encoding='utf-8') as f:
+                f.write("---\n\n- " + content)
+        
+        return json.dumps({
+            "success": True,
+            "journal_date": date,
+            "path": str(journal_path),
+            "message": f"Appended to journal: {date}"
+        })
+    except Exception as e:
+        return json.dumps({"success": False, "error": f"Error appending to journal: {str(e)}"})
+
+
+def _slugify(page_name: str) -> str:
+    """Convert page name to Logseq-compatible slug.
+    
+    Args:
+        page_name: Human-readable page name
+        
+    Returns:
+        Slugified page name for filename
+    """
+    slug = page_name.lower().replace(" ", "-")
+    # Remove any remaining special characters
+    slug = re.sub(r'[^a-z0-9-]', '', slug)
+    return slug
+
+
+def logseq_create_page(page_name: str, content: str = "", task_id: str = None, config: dict = None) -> str:
+    """Create a new page.
+    
+    Args:
+        page_name: Name of the page to create (required)
+        content: Optional initial content
+        task_id: Optional task ID for context
+        config: Skill configuration
+        
+    Returns:
+        JSON string with success status and output/error
+    """
+    if config is None:
+        config = {}
+    
+    if not page_name:
+        return json.dumps({"success": False, "error": "page_name is required"})
+    
+    try:
+        graph_path = get_graph_path(config)
+    except ValueError as e:
+        return json.dumps({"success": False, "error": str(e)})
+    
+    # Slugify page name
+    slug = _slugify(page_name)
+    page_path = graph_path / "pages" / f"{slug}.md"
+    
+    try:
+        # Check if page already exists
+        if page_path.exists():
+            return json.dumps({
+                "success": False,
+                "error": f"Page already exists: {page_name}",
+                "page_name": page_name,
+                "slug": slug,
+                "path": str(page_path)
+            })
+        
+        # Create new page with title frontmatter (per D-02)
+        with open(page_path, 'w', encoding='utf-8') as f:
+            f.write(f"title:: {page_name}\n")
+            if content:
+                f.write(f"\n{content}")
+        
+        return json.dumps({
+            "success": True,
+            "page_name": page_name,
+            "slug": slug,
+            "path": str(page_path),
+            "message": f"Created page: {page_name}"
+        })
+    except Exception as e:
+        return json.dumps({"success": False, "error": f"Error creating page: {str(e)}"})
+
+
+def logseq_append_block(page_name: str, content: str, task_id: str = None, config: dict = None) -> str:
+    """Append a block to an existing page.
+    
+    Args:
+        page_name: Name of the page to append to (required)
+        content: Content to add as new block (required)
+        task_id: Optional task ID for context
+        config: Skill configuration
+        
+    Returns:
+        JSON string with success status and output/error
+    """
+    if config is None:
+        config = {}
+    
+    if not page_name:
+        return json.dumps({"success": False, "error": "page_name is required"})
+    
+    if not content:
+        return json.dumps({"success": False, "error": "content is required"})
+    
+    try:
+        graph_path = get_graph_path(config)
+    except ValueError as e:
+        return json.dumps({"success": False, "error": str(e)})
+    
+    # Slugify page name
+    slug = _slugify(page_name)
+    page_path = graph_path / "pages" / f"{slug}.md"
+    
+    try:
+        # Check if page exists
+        if not page_path.exists():
+            return json.dumps({
+                "success": False,
+                "error": f"Page not found: {page_name}",
+                "page_name": page_name,
+                "slug": slug,
+                "path": str(page_path)
+            })
+        
+        # Read existing content
+        properties, existing_content = read_logseq_file(page_path)
+        
+        # Append new block with 2-space indent (per D-01)
+        if existing_content.strip():
+            new_content = existing_content.rstrip() + "\n\n- " + content
+        else:
+            new_content = "- " + content
+        
+        # Write updated content
+        if frontmatter:
+            # Use frontmatter to preserve metadata
+            doc = frontmatter.Document()
+            for k, v in properties.items():
+                doc.metadata[k] = v
+            doc.content = new_content
+            with open(page_path, 'w', encoding='utf-8') as f:
+                f.write(frontmatter.dumps(doc))
+        else:
+            with open(page_path, 'w', encoding='utf-8') as f:
+                f.write(new_content)
+        
+        return json.dumps({
+            "success": True,
+            "page_name": page_name,
+            "path": str(page_path),
+            "content": content,
+            "message": f"Appended block to: {page_name}"
+        })
+    except Exception as e:
+        return json.dumps({"success": False, "error": f"Error appending block: {str(e)}"})
