@@ -1,0 +1,7 @@
+logseq:
+  graph_path:
+    type: string
+    description: "Path to your Logseq graph folder"
+    default: "~/Documents/logseq"
+    required: true
+    validate: path
