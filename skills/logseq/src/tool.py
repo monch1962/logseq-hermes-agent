@@ -609,3 +609,105 @@ def logseq_append_block(page_name: str, content: str, task_id: str = None, confi
         })
     except Exception as e:
         return json.dumps({"success": False, "error": f"Error appending block: {str(e)}"})
+
+
+def run_scheduled(config: dict = None) -> str:
+    """Handle scheduled/cron-triggered execution.
+    
+    Args:
+        config: Skill configuration including cron settings
+        
+    Returns:
+        JSON string with execution status, operation performed, timestamp
+    """
+    if config is None:
+        config = {}
+    
+    # Get cron configuration
+    cron_config = config.get("cron", {})
+    schedule = cron_config.get("schedule", "")
+    operation = cron_config.get("operation", "append_journal")
+    output_destination = cron_config.get("output_destination", "journal")
+    content = cron_config.get("content", "")
+    
+    # Basic schedule validation (5-field cron format)
+    if schedule:
+        parts = schedule.split()
+        if len(parts) != 5:
+            return json.dumps({
+                "success": False,
+                "error": f"Invalid cron schedule: expected 5 fields, got {len(parts)}",
+                "schedule": schedule
+            })
+    
+    # Route to appropriate operation
+    try:
+        if operation == "append_journal":
+            result = logseq_append_journal(content=content, config=config)
+            result_json = json.loads(result)
+            if not result_json.get("success"):
+                # D-04: Log error and skip (return success=false, don't raise)
+                return json.dumps({
+                    "success": False,
+                    "operation": operation,
+                    "error": result_json.get("error", "Unknown error"),
+                    "timestamp": datetime.now().isoformat()
+                })
+            return json.dumps({
+                "success": True,
+                "operation": operation,
+                "output": output_destination,
+                "timestamp": datetime.now().isoformat()
+            })
+        
+        elif operation == "create_page":
+            result = logseq_create_page(page_name=output_destination, content=content, config=config)
+            result_json = json.loads(result)
+            if not result_json.get("success"):
+                # D-04: Log error and skip
+                return json.dumps({
+                    "success": False,
+                    "operation": operation,
+                    "error": result_json.get("error", "Unknown error"),
+                    "timestamp": datetime.now().isoformat()
+                })
+            return json.dumps({
+                "success": True,
+                "operation": operation,
+                "output": output_destination,
+                "timestamp": datetime.now().isoformat()
+            })
+        
+        elif operation == "append_block":
+            result = logseq_append_block(page_name=output_destination, content=content, config=config)
+            result_json = json.loads(result)
+            if not result_json.get("success"):
+                # D-04: Log error and skip
+                return json.dumps({
+                    "success": False,
+                    "operation": operation,
+                    "error": result_json.get("error", "Unknown error"),
+                    "timestamp": datetime.now().isoformat()
+                })
+            return json.dumps({
+                "success": True,
+                "operation": operation,
+                "output": output_destination,
+                "timestamp": datetime.now().isoformat()
+            })
+        
+        else:
+            # Invalid operation - D-04: log and skip
+            return json.dumps({
+                "success": False,
+                "error": f"Invalid operation: {operation}",
+                "timestamp": datetime.now().isoformat()
+            })
+    
+    except Exception as e:
+        # D-04: Log error and skip (return success=false, don't raise)
+        return json.dumps({
+            "success": False,
+            "error": f"Scheduled execution failed: {str(e)}",
+            "timestamp": datetime.now().isoformat()
+        })

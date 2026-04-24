@@ -5,3 +5,25 @@ logseq:
     default: "~/Documents/logseq"
     required: true
     validate: path
+
+cron:
+  schedule:
+    type: string
+    description: "Cron expression (5-field: minute hour day month weekday)"
+    default: "0 9 * * *"
+    required: false
+  operation:
+    type: string
+    description: "Operation to run (append_journal, create_page, append_block)"
+    default: "append_journal"
+    required: false
+  output_destination:
+    type: string
+    description: "Where to write (journal or page_name)"
+    default: "journal"
+    required: false
+  content:
+    type: string
+    description: "Content template for automated runs"
+    default: ""
+    required: false

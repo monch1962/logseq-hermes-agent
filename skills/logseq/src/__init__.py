@@ -10,7 +10,8 @@ from .tool import (
     logseq_search_pages,
     logseq_append_journal,
     logseq_create_page,
-    logseq_append_block
+    logseq_append_block,
+    run_scheduled
 )
 
 # Global registry reference - will be set by Hermes when skill loads
