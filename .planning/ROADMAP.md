@@ -40,7 +40,11 @@ Plans:
   2. User can request a specific page by name and see its content
   3. User can list all pages in the graph and see page names
   4. User can search by keyword and see matching pages with context
-**Plans:** TBD
+**Plans:** 2 plans
+
+Plans:
+- [ ] 02-01-PLAN.md — Read journal and page
+- [ ] 02-02-PLAN.md — List pages and search
 
 ### Phase 3: Write Operations
 **Goal:** Hermes can append new content to Logseq graph
