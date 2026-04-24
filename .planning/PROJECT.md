@@ -8,20 +8,29 @@ A Hermes Agent skill that enables the agent to read Logseq files, expand on exis
 
 Hermes can expand on notes captured in Logseq — on demand or via scheduled cron jobs — without manual copy-paste workflows.
 
+## Current State
+
+**Milestone:** v1.0 — Complete
+
+All v1.0 requirements validated and shipped.
+
 ## Requirements
 
 ### Validated
 
-(None yet — ship to validate)
+- ✓ Hermes can read content from Logseq daily journal
+- ✓ Hermes can read content from specific Logseq pages
+- ✓ Hermes can list all pages in the Logseq graph
+- ✓ Hermes can search pages by keyword
+- ✓ Hermes can append new content to Logseq daily journal
+- ✓ Hermes can create new pages in the Logseq directory
+- ✓ Hermes can append blocks to existing pages
+- ✓ Skill integrates with Hermes via the skills system
+- ✓ Skill is triggerable via Hermes cron scheduler
 
 ### Active
 
-- [ ] Hermes can read content from Logseq daily journal
-- [ ] Hermes can read content from specific Logseq pages
-- [ ] Hermes can append new content to Logseq daily journal
-- [ ] Hermes can create new pages in the Logseq directory
-- [ ] Skill integrates with Hermes via the skills system
-- [ ] Skill is triggerable via Hermes cron scheduler
+(None — v1.0 complete)
 
 ### Out of Scope
 
@@ -37,17 +46,15 @@ Hermes Agent (nousresearch/hermes-agent) is a self-improving AI agent with:
 - Cron scheduler for automated tasks
 - File-based tool access
 
-Logseq uses plain markdown files with special syntax:
-- Daily journal: `journals/YYYY-MM-DD.md`
+Logseq uses plain markdown files:
+- Daily journal: `journals/YYYYMMDD.md`
 - Pages: `pages/{slug}.md`
-- Properties via YAML frontmatter
+- Properties via `key:: value` format
 - Links via `[[Page Name]]` syntax
-
-Initial use case: Expand on notes captured in Logseq. Future use cases deferred.
 
 ## Constraints
 
-- **Tech stack**: Python (aligned with Hermes codebase)
+- **Tech stack**: Python
 - **Logseq location**: Configured via skill configuration
 - **File format**: Markdown with Logseq conventions
 - **Scope**: Read + append only (no destructive edits)
@@ -55,12 +62,23 @@ Initial use case: Expand on notes captured in Logseq. Future use cases deferred.
 ## Key Decisions
 
 | Decision | Rationale | Outcome |
-|----------|-----------|---------|
-| Skill-based integration | Hermes native extension point | — Pending |
-| File-based Logseq access | No external API needed; works offline | — Pending |
-| Append-only writes | Safety; preserves user content | — Pending |
-| Python implementation | Aligns with Hermes tech stack | — Pending |
+|----------|---------|---------|
+| Skill-based integration | Hermes native extension point | ✓ Good |
+| File-based Logseq access | No external API needed; works offline | ✓ Good |
+| Append-only writes | Safety; preserves user content | ✓ Good |
+| Python implementation | Aligns with Hermes tech stack | ✓ Good |
+| python-frontmatter | Parsing library | ✓ Good |
+| 2-space indent | Block nesting | ✓ Good |
+
+## Next Milestone Goals
+
+Future considerations:
+- Backlinks navigation
+- Tag listing
+- Journal date ranges
+- Context aggregation
+- Journal summarization
 
 ---
 
-*Last updated: 2026-04-24 after initialization*
+*Last updated: 2026-04-24 after v1.0 milestone*
