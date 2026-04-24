@@ -1,7 +1,100 @@
 """Logseq tool implementations."""
 import json
+import re
 from datetime import datetime
 from pathlib import Path
+
+try:
+    import frontmatter
+except ImportError:
+    frontmatter = None
+
+
+def parse_logseq_blocks(content: str) -> list[dict]:
+    """Parse Logseq block hierarchy from content.
+    
+    Handles:
+    - Regular blocks: content on lines without bullet markers
+    - Block references: ((uuid)) syntax
+    - Page references: [[page name]] syntax
+    
+    Returns list of block dicts with: id, content, children
+    """
+    blocks = []
+    lines = content.split('\n')
+    
+    current_block = None
+    indent_level = 0
+    
+    for line in lines:
+        # Check for bullet/paragraph marker
+        bullet_match = re.match(r'^(\s*)- (.*)$', line)
+        paragraph_match = re.match(r'^(\s*)^ (.*)$', line)
+        
+        if bullet_match:
+            indent = len(bullet_match.group(1))
+            text = bullet_match.group(2).strip()
+            
+            if current_block:
+                blocks.append(current_block)
+            
+            current_block = {
+                "content": text,
+                "indent": indent,
+                "references": extract_references(text)
+            }
+        elif paragraph_match and not current_block:
+            # First paragraph line
+            text = paragraph_match.group(2).strip()
+            current_block = {
+                "content": text,
+                "indent": 0,
+                "references": extract_references(text)
+            }
+        elif line.strip() and current_block:
+            # Continuation line
+            current_block["content"] += " " + line.strip()
+    
+    if current_block:
+        blocks.append(current_block)
+    
+    return blocks
+
+
+def extract_references(text: str) -> dict:
+    """Extract block and page references from text.
+    
+    Returns: {"pages": [...], "blocks": [...]}
+    """
+    # Page references: [[page name]]
+    pages = re.findall(r'\[\[([^\]]+)\]\]', text)
+    
+    # Block references: ((uuid))
+    blocks = re.findall(r'\(\(([a-f0-9-]+)\)\)', text)
+    
+    return {"pages": pages, "blocks": blocks}
+
+
+def read_logseq_file(path: Path) -> tuple[dict, str]:
+    """Read and parse a Logseq file with frontmatter.
+    
+    Returns: (properties dict, content string)
+    
+    Raises:
+        FileNotFoundError: If file doesn't exist
+    """
+    if not path.exists():
+        raise FileNotFoundError(str(path))
+    
+    if frontmatter:
+        with open(path, encoding='utf-8') as f:
+            doc = frontmatter.parse(f.read())
+            properties = dict(doc.metadata) if doc.metadata else {}
+            return properties, doc.content
+    else:
+        # Fallback: no frontmatter parsing
+        with open(path, encoding='utf-8') as f:
+            return {}, f.read()
 
 
 def validate_graph_path(graph_path: Path) -> tuple[bool, str]:
@@ -82,18 +175,26 @@ def logseq_read_journal(date: str = None, task_id: str = None, config: dict = No
             "success": False, 
             "error": f"Journal entry not found: {date}",
             "journal_date": date,
-            "journal_path": str(journal_path)
+            "journal_path": str(journal_path),
+            "suggestion": "Check date format is YYYY-MM-DD (e.g., 2026-04-24)"
         })
     
     try:
-        # Phase 1: stub - read implementation in Phase 2
-        with open(journal_path, 'r', encoding='utf-8') as f:
-            content = f.read()
+        properties, content = read_logseq_file(journal_path)
+        blocks = parse_logseq_blocks(content)
         
         return json.dumps({
             "success": True,
             "journal_date": date,
-            "content": content
+            "properties": properties,
+            "content": content,
+            "blocks": blocks
+        })
+    except FileNotFoundError:
+        return json.dumps({
+            "success": False,
+            "error": f"Journal entry not found: {date}",
+            "journal_date": date
         })
     except Exception as e:
         return json.dumps({"success": False, "error": f"Error reading journal: {str(e)}"})
@@ -123,24 +224,48 @@ def logseq_read_page(page_name: str, task_id: str = None, config: dict = None) -
     
     # Slugify page name for filename
     slug = page_name.lower().replace(" ", "-")
+    # Remove any remaining special characters for slug
+    slug = re.sub(r'[^a-z0-9-]', '', slug)
     page_path = graph_path / "pages" / f"{slug}.md"
     
     if not page_path.exists():
+        # Provide suggestion: list available pages
+        try:
+            pages_dir = graph_path / "pages"
+            if pages_dir.exists():
+                available = [p.stem for p in pages_dir.glob("*.md")]
+                suggestion = f"Available pages: {', '.join(available[:5])}"
+            else:
+                suggestion = "No pages directory found"
+        except Exception:
+            suggestion = "Run list_pages to see available pages"
+        
         return json.dumps({
             "success": False,
             "error": f"Page not found: {page_name}",
             "page_name": page_name,
-            "page_path": str(page_path)
+            "slug": slug,
+            "page_path": str(page_path),
+            "suggestion": suggestion
         })
     
     try:
-        with open(page_path, 'r', encoding='utf-8') as f:
-            content = f.read()
+        properties, content = read_logseq_file(page_path)
+        blocks = parse_logseq_blocks(content)
         
         return json.dumps({
             "success": True,
             "page_name": page_name,
-            "content": content
+            "slug": slug,
+            "properties": properties,
+            "content": content,
+            "blocks": blocks
+        })
+    except FileNotFoundError:
+        return json.dumps({
+            "success": False,
+            "error": f"Page not found: {page_name}",
+            "page_name": page_name
         })
     except Exception as e:
         return json.dumps({"success": False, "error": f"Error reading page: {str(e)}"})
