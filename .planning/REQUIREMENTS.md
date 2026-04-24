@@ -20,14 +20,13 @@
 
 ### Skill Integration
 
-- [ ] **SKILL-01**: Skill is installable via Hermes skills system
-- [ ] **SKILL-02**: Skill reads Logseq path from configuration
-- [ ] **SKILL-03**: Skill is triggerable via Hermes cron scheduler
+- [x] **SKILL-01**: Skill is installable via Hermes skills system
+- [x] **SKILL-02**: Skill reads Logseq path from configuration
 
 ### Configuration
 
-- [ ] **CONFIG-01**: User can configure Logseq graph path
-- [ ] **CONFIG-02**: Config validated on skill load
+- [x] **CONFIG-01**: User can configure Logseq graph path
+- [x] **CONFIG-02**: Config validated on skill load
 
 ## v2 Requirements
 
@@ -65,11 +64,11 @@ Which phases cover which requirements.
 | WRITE-01 | Phase 3 | Pending |
 | WRITE-02 | Phase 3 | Pending |
 | WRITE-03 | Phase 3 | Pending |
-| SKILL-01 | Phase 1 | Pending |
-| SKILL-02 | Phase 1 | Pending |
+| SKILL-01 | Phase 1 | Complete |
+| SKILL-02 | Phase 1 | Complete |
 | SKILL-03 | Phase 4 | Pending |
-| CONFIG-01 | Phase 1 | Pending |
-| CONFIG-02 | Phase 1 | Pending |
+| CONFIG-01 | Phase 1 | Complete |
+| CONFIG-02 | Phase 1 | Complete |
 
 **Coverage:**
 - v1 requirements: 12 total
