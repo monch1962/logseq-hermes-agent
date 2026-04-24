@@ -8,7 +8,7 @@
 
 ## Phases
 
-- [ ] **Phase 1: Foundation** - Skill setup, installation, and configuration
+- [x] **Phase 1: Foundation** - Skill setup, installation, and configuration
 - [ ] **Phase 2: Read Operations** - Read journal, pages, list, search
 - [ ] **Phase 3: Write Operations** - Append to journal, create pages, append blocks
 - [ ] **Phase 4: Automation** - Cron trigger integration
@@ -26,7 +26,10 @@
   2. User can configure Logseq graph path via skill configuration
   3. Invalid path configurations are rejected with clear error message
   4. Skill loads successfully and exposes available commands
-**Plans:** TBD
+**Plans:** 1 plan
+
+Plans:
+- [x] 01-01-PLAN.md — Skill structure with installation, config, and validation
 
 ### Phase 2: Read Operations
 **Goal:** Hermes can read content from Logseq graph
@@ -64,7 +67,7 @@
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 1. Foundation | 0/1 | Not started | - |
+| 1. Foundation | 1/1 | ✓ Complete | 2026-04-24 |
 | 2. Read Operations | 0/1 | Not started | - |
 | 3. Write Operations | 0/1 | Not started | - |
 | 4. Automation | 0/1 | Not started | - |
