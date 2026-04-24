@@ -3,7 +3,7 @@ import json
 from pathlib import Path
 
 # Import tools
-from .tool import logseq_read_journal, logseq_read_page, logseq_list_pages
+from .tool import logseq_read_journal, logseq_read_page, logseq_list_pages, logseq_search_pages
 
 # Global registry reference - will be set by Hermes when skill loads
 _registry = None
@@ -67,6 +67,24 @@ def register_skill(registry, ctx):
             }
         },
         handler=lambda args, **kw: logseq_list_pages(
+            task_id=args.get("task_id"),
+            config=ctx.get("config", {})
+        )
+    )
+    
+    registry.register(
+        name="logseq_search_pages",
+        toolset="logseq",
+        schema={
+            "name": "logseq_search_pages",
+            "description": "Search pages by keyword",
+            "parameters": {
+                "query": {"type": "string", "description": "Search query"},
+                "task_id": {"type": "string", "description": "Optional task ID for context"}
+            }
+        },
+        handler=lambda args, **kw: logseq_search_pages(
+            query=args.get("query"),
             task_id=args.get("task_id"),
             config=ctx.get("config", {})
         )

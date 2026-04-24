@@ -310,3 +310,80 @@ def logseq_list_pages(task_id: str = None, config: dict = None) -> str:
         })
     except Exception as e:
         return json.dumps({"success": False, "error": f"Error listing pages: {str(e)}"})
+
+
+def logseq_search_pages(query: str, task_id: str = None, config: dict = None) -> str:
+    """Search pages by keyword.
+    
+    Args:
+        query: Search query string
+        task_id: Optional task ID for context
+        config: Skill configuration
+        
+    Returns:
+        JSON string with success status and matches
+    """
+    if config is None:
+        config = {}
+    
+    if not query:
+        return json.dumps({"success": False, "error": "query is required"})
+    
+    try:
+        graph_path = get_graph_path(config)
+    except ValueError as e:
+        return json.dumps({"success": False, "error": str(e)})
+    
+    pages_dir = graph_path / "pages"
+    
+    if not pages_dir.exists():
+        return json.dumps({
+            "success": True,
+            "query": query,
+            "matches": [],
+            "count": 0
+        })
+    
+    try:
+        query_lower = query.lower()
+        matches = []
+        
+        for page_file in pages_dir.glob("*.md"):
+            try:
+                # Read file content (plain, no frontmatter for search)
+                with open(page_file, 'r', encoding='utf-8') as f:
+                    content = f.read()
+                
+                content_lower = content.lower()
+                
+                if query_lower in content_lower:
+                    # Find context around match
+                    idx = content_lower.find(query_lower)
+                    start = max(0, idx - 50)
+                    end = min(len(content), idx + len(query) + 50)
+                    snippet = content[start:end].strip()
+                    
+                    if start > 0:
+                        snippet = "..." + snippet
+                    if end < len(content):
+                        snippet = snippet + "..."
+                    
+                    matches.append({
+                        "page": page_file.stem,
+                        "snippet": snippet
+                    })
+            except Exception:
+                # Skip files that can't be read
+                continue
+        
+        # Sort by page name
+        matches.sort(key=lambda m: m["page"])
+        
+        return json.dumps({
+            "success": True,
+            "query": query,
+            "count": len(matches),
+            "matches": matches
+        })
+    except Exception as e:
+        return json.dumps({"success": False, "error": f"Error searching pages: {str(e)}"})
