@@ -7,10 +7,10 @@
 
 ### Core Operations
 
-- [ ] **CORE-01**: Hermes can read content from Logseq daily journal files
-- [ ] **CORE-02**: Hermes can read content from specific Logseq pages
-- [ ] **CORE-03**: Hermes can list all pages in the Logseq graph
-- [ ] **CORE-04**: Hermes can search pages by keyword
+- [x] **CORE-01**: Hermes can read content from Logseq daily journal files
+- [x] **CORE-02**: Hermes can read content from specific Logseq pages
+- [x] **CORE-03**: Hermes can list all pages in the Logseq graph
+- [x] **CORE-04**: Hermes can search pages by keyword
 
 ### Writing Operations
 
@@ -57,10 +57,10 @@ Which phases cover which requirements.
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| CORE-01 | Phase 2 | Pending |
-| CORE-02 | Phase 2 | Pending |
-| CORE-03 | Phase 2 | Pending |
-| CORE-04 | Phase 2 | Pending |
+| CORE-01 | Phase 2 | Complete |
+| CORE-02 | Phase 2 | Complete |
+| CORE-03 | Phase 2 | Complete |
+| CORE-04 | Phase 2 | Complete |
 | WRITE-01 | Phase 3 | Pending |
 | WRITE-02 | Phase 3 | Pending |
 | WRITE-03 | Phase 3 | Pending |

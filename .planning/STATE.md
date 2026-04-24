@@ -9,10 +9,10 @@
 
 | Field | Value |
 |-------|-------|
-| Phase | 1 |
-| Plan | Foundation |
+| Phase | 2 |
+| Plan | Read Operations |
 | Status | Complete |
-| Progress | 1/4 phases complete |
+| Progress | 2/4 phases complete |
 
 ---
 
@@ -21,6 +21,8 @@
 | Phase | Plan | Status | Commit |
 |-------|------|--------|--------|
 | 1 | 01-01 Foundation | ✓ Complete | 0e99fbd |
+| 2 | 02-01 Read Journal/Page | ✓ Complete | 6ac1d5f |
+| 2 | 02-02 List/Search Pages | ✓ Complete | 80e1168 |
 
 ---
 
@@ -30,8 +32,8 @@
 |--------|-------|
 | v1 Requirements | 12 |
 | Phases | 4 |
-| Plans completed | 1 |
-| Plans pending | 3 |
+| Plans completed | 3 |
+| Plans pending | 1 |
 | Coverage | 100% |
 
 ---

@@ -9,7 +9,7 @@
 ## Phases
 
 - [x] **Phase 1: Foundation** - Skill setup, installation, and configuration
-- [ ] **Phase 2: Read Operations** - Read journal, pages, list, search
+- [x] **Phase 2: Read Operations** - Read journal, pages, list, search
 - [ ] **Phase 3: Write Operations** - Append to journal, create pages, append blocks
 - [ ] **Phase 4: Automation** - Cron trigger integration
 
@@ -72,7 +72,7 @@ Plans:
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 1. Foundation | 1/1 | ✓ Complete | 2026-04-24 |
-| 2. Read Operations | 0/1 | Not started | - |
+| 2. Read Operations | 2/2 | ✓ Complete | 2026-04-24 |
 | 3. Write Operations | 0/1 | Not started | - |
 | 4. Automation | 0/1 | Not started | - |
 
